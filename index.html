@@ -136,7 +136,7 @@ const hair=new THREE.Mesh(new THREE.SphereGeometry(.33,12,8,0,Math.PI*2,0,Math.P
 const limbs=[];
 for(const side of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.65,4,8),jacket);arm.position.set(side*.58,1.48,0);arm.rotation.z=side*-.12;player.add(arm);limbs.push(arm);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.72,4,8),pants);leg.position.set(side*.23,.57,0);player.add(leg);limbs.push(leg);const foot=box(player,side*.23,.16,.12,.34,.22,.55,boots);foot.castShadow=true}
 player.position.set(0,0,19);
-let yaw=0,pitch=.28,move={x:0,z:0},joystick={x:0,y:0},running=false,inside=false,nearTower=false;
+let yaw=Math.PI,pitch=.28,move={x:0,z:0},joystick={x:0,y:0},running=false,inside=false,nearTower=false;
 const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')interact()});addEventListener('keyup',e=>keys[e.code]=false);
 let dragging=false,lastX=0,lastY=0;
 renderer.domElement.addEventListener('pointerdown',e=>{if((e.pointerType==='mouse'&&e.button===0)||(e.pointerType==='touch'&&e.clientX>innerWidth*.35)){dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)}});
@@ -164,7 +164,7 @@ function setSignal(id){signals[id]=!signals[id];const n=id.toUpperCase(),btn=doc
 for(const id of ['w1','w2'])document.querySelector('#'+id+'btn').addEventListener('click',()=>setSwitch(id));
 for(const id of ['s1','s2'])document.querySelector('#'+id+'btn').addEventListener('click',()=>setSignal(id));
 function updateCamera(dt){const forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)),right=new THREE.Vector3(forward.z,0,-forward.x);let ix=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joystick.x,iz=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joystick.y;const v=new THREE.Vector3().addScaledVector(right,ix).addScaledVector(forward,iz);if(v.length()>1)v.normalize();const speed=(running||keys.ShiftLeft?8:4.2);player.position.addScaledVector(v,speed*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-88,88);player.position.z=THREE.MathUtils.clamp(player.position.z,-55,55);if(v.lengthSq()>.001){player.rotation.y=Math.atan2(v.x,v.z);const t=performance.now()*.012*speed/4;limbs[0].rotation.x=Math.sin(t)*.55;limbs[1].rotation.x=Math.sin(t+Math.PI)*.55;limbs[2].rotation.x=Math.sin(t+Math.PI)*.6;limbs[3].rotation.x=Math.sin(t)*.6}else limbs.forEach(l=>l.rotation.x*=.8);
- const target=new THREE.Vector3(player.position.x,player.position.y+1.6,player.position.z);const dist=8.5,offset=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist+2.2,Math.cos(yaw)*Math.cos(pitch)*dist);const desired=target.clone().add(offset);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);
+ const target=new THREE.Vector3(player.position.x,player.position.y+1.6,player.position.z);const dist=8.5,offset=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist+2.2,-Math.cos(yaw)*Math.cos(pitch)*dist);const desired=target.clone().add(offset);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);
 }
 let last=performance.now();
 function animate(now){requestAnimationFrame(animate);const dt=Math.min(.04,(now-last)/1000);last=now;simSeconds+=dt*12;const c=clockString();document.querySelector('#clock').textContent=c;document.querySelector('#estwClock').textContent=c;
