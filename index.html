@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101923">
+<title>Stellwerk Tycoon</title>
+<style>
+:root{color-scheme:dark;--bg:#101923;--panel:rgba(13,23,33,.92);--line:rgba(154,183,203,.2);--cyan:#62d7e8;--green:#57d49b;--amber:#f3bd62;--red:#f16e72}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:Inter,system-ui,Segoe UI,sans-serif;color:#eaf2f7}canvas{display:block}
+#game{position:fixed;inset:0}#hud{position:fixed;inset:0;pointer-events:none}
+.topbar{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.brand,.status,.hint,.interaction,.bottomhelp{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:0 10px 32px #0005;border-radius:14px}
+.brand{padding:10px 14px;display:flex;align-items:center;gap:11px}.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#2c9daf,#22516b);display:grid;place-items:center;font-size:19px}.brand strong{display:block;font-size:14px;letter-spacing:.08em}.brand small{color:#92a9b9;font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+.status{padding:10px 13px;display:flex;gap:16px;font-size:12px;color:#a8bdca}.status b{color:#eff8fc;font-weight:650}.status span{white-space:nowrap}
+.hint{position:absolute;left:50%;top:17px;transform:translateX(-50%);padding:9px 14px;font-size:12px;color:#c5d5df;opacity:0;transition:opacity .2s}.hint.show{opacity:1}
+.bottomhelp{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);padding:9px 14px;font-size:11px;color:#a9bfcc;white-space:nowrap}
+.interaction{position:absolute;left:50%;bottom:65px;transform:translateX(-50%);padding:11px 16px;font-size:13px;display:none}.interaction.show{display:block}.key{display:inline-grid;place-items:center;min-width:23px;height:23px;padding:0 5px;border:1px solid #6c8495;border-radius:6px;color:#fff;margin-right:8px;font-weight:700}
+#touchControls{display:none;position:absolute;inset:auto 0 24px 0;height:150px;pointer-events:none}
+#stick{position:absolute;left:22px;bottom:0;width:126px;height:126px;border-radius:50%;background:#c9e6f015;border:1px solid #d5eff02b;pointer-events:auto;touch-action:none}
+#nub{position:absolute;width:52px;height:52px;left:36px;top:36px;border-radius:50%;background:#b4dce944;border:1px solid #c9efff77}
+#touchButtons{position:absolute;right:22px;bottom:9px;display:flex;gap:12px;pointer-events:auto}
+.touchbtn{width:58px;height:58px;border-radius:50%;border:1px solid #b5d9e45c;background:#132634c9;color:white;font-size:11px;font-weight:700;touch-action:none}
+#estw{position:fixed;inset:0;background:linear-gradient(135deg,#0b131dF2,#142635F5);display:none;z-index:5;padding:clamp(10px,2vw,24px);overflow:auto}
+#estw.open{display:block}.estw-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.estw-title{font-size:clamp(18px,3vw,26px);font-weight:750;letter-spacing:.02em}.estw-title small{display:block;font-size:10px;letter-spacing:.18em;color:#83a6b8;font-weight:600;margin-top:4px}.estw-actions{display:flex;gap:8px;align-items:center}
+.ui-btn{border:1px solid #496476;background:#1a3040;color:#eaf6fb;padding:10px 14px;border-radius:9px;font-weight:650;font-size:12px;cursor:pointer}.ui-btn:hover{background:#24475b}.ui-btn.primary{background:#176b78;border-color:#288e9c}
+.estw-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,.8fr);gap:14px;max-width:1300px;margin:auto}
+.panel{background:#101d29;border:1px solid #294151;border-radius:13px;padding:15px;box-shadow:0 12px 30px #0003}.panel h2{margin:0 0 12px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#b9d1de}
+.trackmap{background:#0b141e;border:1px solid #263d4c;border-radius:9px;padding:12px;min-height:260px;overflow:hidden}
+.trackmap svg{width:100%;height:auto;min-height:230px}.track{stroke:#708998;stroke-width:5;fill:none;stroke-linecap:round}.track-inner{stroke:#263b49;stroke-width:1.6;fill:none}.switch{stroke:#f3bd62;stroke-width:3;fill:none}.signal-red{fill:#f16e72}.signal-green{fill:#57d49b}.route{stroke:#51c6e2;stroke-width:3;fill:none;stroke-dasharray:7 6}
+.switch-row,.signal-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #263a49}.switch-row:last-child,.signal-row:last-child{border:0}.device-name{font-size:13px;font-weight:650}.device-sub{font-size:10px;color:#8099a9;margin-top:3px}.toggle{border:1px solid #4b6575;background:#1a2c39;color:#d9e9f1;border-radius:7px;padding:8px 10px;font-size:11px;min-width:92px;cursor:pointer}.toggle.active{border-color:#b78b45;color:#ffd18a;background:#3a2c19}.signalbtn{border:1px solid #466a5d;background:#153b32;color:#a6f2cf;border-radius:7px;padding:8px 12px;font-size:11px;cursor:pointer}.signalbtn.stop{border-color:#80494c;background:#3c2024;color:#ffb5b7}
+.log{font-size:11px;color:#91a9b9;line-height:1.8;max-height:150px;overflow:auto}.log div{border-bottom:1px solid #20313e;padding:3px 0}.log time{color:#6e899b;margin-right:8px}
+.sidecol{display:flex;flex-direction:column;gap:14px}.metric{display:flex;justify-content:space-between;padding:8px 0;color:#91a9b9;font-size:12px;border-bottom:1px solid #263a49}.metric b{color:#eaf5fa}.toast{position:fixed;left:50%;top:78px;transform:translateX(-50%);background:#102b38;border:1px solid #3b8492;border-radius:9px;padding:10px 15px;font-size:12px;z-index:10;display:none}.toast.show{display:block}
+@media(max-width:760px){.status{gap:8px;padding:9px;font-size:10px}.status span:nth-child(2){display:none}.brand{padding:8px 10px}.brand small{font-size:9px}.estw-grid{grid-template-columns:1fr}.trackmap{min-height:210px}.bottomhelp{display:none}#touchControls{display:block}.interaction{bottom:165px}.hint{top:72px}}
+@media(pointer:coarse){#touchControls{display:block}.bottomhelp{display:none}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+ <div class="topbar">
+  <div class="brand"><div class="logo">🚦</div><div><strong>STELLWERK TYCOON</strong><small>Prototyp · Entwicklungsstand 0.1</small></div></div>
+  <div class="status"><span>ORT <b>Bahnhof Neustadt</b></span><span>UHR <b id="clock">08:00:00</b></span><span>MODUS <b id="mode">Freies Erkunden</b></span></div>
+ </div>
+ <div class="hint" id="hint">Kamera bewegen · Umgebung erkunden</div>
+ <div class="interaction" id="interaction"><span class="key">E</span><span id="interactionText">Stellwerk betreten</span></div>
+ <div class="bottomhelp">WASD bewegen · Maus ziehen = Kamera · Shift = laufen · E = Interaktion</div>
+ <div id="touchControls"><div id="stick"><div id="nub"></div></div><div id="touchButtons"><button class="touchbtn" id="runBtn">LAUFEN</button><button class="touchbtn" id="interactBtn">E<br>AKTION</button></div></div>
+</div>
+<div id="estw">
+ <div class="estw-head"><div class="estw-title">ESTW NEUSTADT <small>ELEKTRONISCHES STELLWERK · BEDIENPLATZ 01</small></div><div class="estw-actions"><span style="font-size:11px;color:#91a9b9" id="estwClock">08:00:00</span><button class="ui-btn" id="leaveEstw">← Zurück in die Station</button></div></div>
+ <div class="estw-grid">
+  <section class="panel"><h2>Gleisbild · Bahnhof Neustadt</h2><div class="trackmap">
+   <svg viewBox="0 0 720 270" role="img" aria-label="Schematisches Gleisbild mit drei Gleisen, zwei Weichen und Signalen">
+    <g class="track"><path d="M25 55 H690"/><path d="M25 130 H690"/><path d="M25 205 H690"/></g>
+    <g class="track-inner"><path d="M25 51 H690 M25 59 H690 M25 126 H690 M25 134 H690 M25 201 H690 M25 209 H690"/></g>
+    <g class="switch" id="swAline"><path d="M210 130 L270 55"/></g><g class="switch" id="swBline"><path d="M440 130 L500 205"/></g>
+    <g stroke="#c6d6df" stroke-width="2"><path d="M200 119 l20 22 M430 119 l20 22"/></g>
+    <g id="routeLine" class="route" style="display:none"><path d="M30 130 H670"/></g>
+    <g id="sig1"><path d="M95 130 V89" stroke="#91a9b9" stroke-width="3"/><circle id="sig1lamp" cx="95" cy="82" r="9" class="signal-red"/></g>
+    <g id="sig2"><path d="M620 55 V17" stroke="#91a9b9" stroke-width="3"/><circle id="sig2lamp" cx="620" cy="10" r="9" class="signal-red"/></g>
+    <g fill="#d7e7ef" font-size="13" font-family="sans-serif"><text x="32" y="39">Gleis 1</text><text x="32" y="114">Gleis 2</text><text x="32" y="189">Gleis 3</text><text x="180" y="153">W1</text><text x="420" y="153">W2</text><text x="72" y="70">S1</text><text x="636" y="16">S2</text></g>
+    <g fill="#7693a5" font-size="10"><text x="570" y="245">Bahnhof Neustadt · schematisch</text></g>
+   </svg>
+  </div><div style="font-size:10px;color:#7893a4;margin-top:9px">Hinweis: Vereinfachtes Gleisbild des ersten Prototyps – die Stelllogik wird schrittweise erweitert.</div></section>
+  <div class="sidecol">
+   <section class="panel"><h2>Weichensteuerung</h2>
+    <div class="switch-row"><div><div class="device-name">Weiche W1</div><div class="device-sub" id="w1state">Grundstellung · Gerade</div></div><button class="toggle" id="w1btn">Gerade</button></div>
+    <div class="switch-row"><div><div class="device-name">Weiche W2</div><div class="device-sub" id="w2state">Grundstellung · Gerade</div></div><button class="toggle" id="w2btn">Gerade</button></div>
+   </section>
+   <section class="panel"><h2>Signale</h2>
+    <div class="signal-row"><div><div class="device-name">Signal S1</div><div class="device-sub" id="s1state">Halt</div></div><button class="signalbtn stop" id="s1btn">Halt</button></div>
+    <div class="signal-row"><div><div class="device-name">Signal S2</div><div class="device-sub" id="s2state">Halt</div></div><button class="signalbtn stop" id="s2btn">Halt</button></div>
+   </section>
+   <section class="panel"><h2>Betriebsprotokoll</h2><div class="log" id="log"><div><time>08:00:00</time>Stellwerk hochgefahren</div><div><time>08:00:00</time>Bedienplatz bereit</div></div></section>
+   <section class="panel"><h2>Systemstatus</h2><div class="metric"><span>Verbindung</span><b style="color:#57d49b">● Lokal aktiv</b></div><div class="metric"><span>Fahrstraßen</span><b>0 eingestellt</b></div><div class="metric"><span>Züge im Bahnhof</span><b>1</b></div></section>
+  </div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const root=document.querySelector('#game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ab8c7);scene.fog=new THREE.Fog(0x9ab8c7,65,190);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,350);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe4f4ff,0x59644b,2.1));
+const sun=new THREE.DirectionalLight(0xffedcf,2.4);sun.position.set(-35,55,28);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;scene.add(sun);
+const mat=(color,rough=.8)=>new THREE.MeshStandardMaterial({color,roughness:rough});
+const grass=mat(0x547b55),concrete=mat(0x777e80),railmat=mat(0x9ca9ad,.32),sleepermat=mat(0x493d32),wallmat=mat(0xc5c5b8),roofmat=mat(0x394b56),glassmat=new THREE.MeshStandardMaterial({color:0x5d8793,roughness:.22,metalness:.25}),dark=mat(0x26343b);
+function box(parent,x,y,z,w,h,d,m,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;parent.add(o);return o}
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(260,260),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
+// station forecourt and platforms
+box(scene,0,-.045,11,100,.12,18,concrete,false);
+for(const z of [-3,3,9]){box(scene,0,.03,z,105,.18,2.8,mat(0x8c9291),false);box(scene,0,.15,z-1.25,105,.12,.22,mat(0xe1d5b6),false)}
+// Track construction: parallel track lines along X, with regularly spaced sleepers
+const tracks=[-12,-6,0,6,12];
+for(const z of tracks){for(let x=-90;x<=90;x+=2.4){box(scene,x,.12,z,.34,.18,2.4,sleepermat,false)}for(const dz of [-.68,.68]){const rail=box(scene,0,.28,z+dz,190,.18,.16,railmat,false);rail.position.x=0}}
+function makeTrain(x,z,color=0x315e77){
+ const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);
+ const body=mat(color,.42),windowmat=new THREE.MeshStandardMaterial({color:0x183541,metalness:.25,roughness:.2});
+ box(g,0,1.55,0,17,2.5,2.55,body);box(g,0,2.86,0,15.8,.22,2.5,mat(0xd7d9d4));
+ for(let i=-6;i<=6;i+=2.2)box(g,i,2.08,1.29,1.35,.8,.06,windowmat,false);
+ for(const xw of [-5.5,-2,2,5.5])for(const side of [-1,1]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.18,16),dark);wheel.rotation.z=Math.PI/2;wheel.position.set(xw,.62,side*1.1);wheel.castShadow=true;g.add(wheel)}
+ box(g,8.35,1.45,0,.25,1.2,1.7,mat(0xd8d9d4));return g;
+}
+const train=makeTrain(-19,0,0x315d78);const train2=makeTrain(28,12,0x6d7476);
+// station building on north side, open entrance facing tracks
+const building=new THREE.Group();scene.add(building);
+box(building,0,2.1,-28,32,4.2,13,wallmat);box(building,0,4.35,-28,34,.5,14,roofmat);
+box(building,0,1.4,-21.45,7,2.8,.12,dark); // doorway recess
+// front windows and facade divisions
+for(const x of [-12,-7,7,12]){box(building,x,2.1,-21.38,3.2,2.0,.12,glassmat,false);box(building,x,3.18,-21.3,3.35,.12,.2,dark,false)}
+box(building,-16.2,2.1,-28, .5,4.5,14,dark);box(building,16.2,2.1,-28,.5,4.5,14,dark);
+box(building,0,4.65,-28,35,.18,14,mat(0x263944));
+const sign=box(building,0,3.7,-21.25,8,.7,.18,mat(0x163c50),false);
+function addTextSprite(text){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#15394b';ctx.fillRect(0,0,512,128);ctx.fillStyle='#e7f5f8';ctx.font='bold 54px sans-serif';ctx.textAlign='center';ctx.fillText(text,256,82);const tex=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex}));s.position.set(0,3.72,-21.12);s.scale.set(7,.0+1.6,1);building.add(s)}
+addTextSprite('NEUSTADT');
+// signal box tower at the east side
+const tower=new THREE.Group();tower.position.set(24,0,-25);scene.add(tower);
+box(tower,0,3,0,8,6,8,wallmat);box(tower,0,6.2,0,9,.5,9,roofmat);
+for(const x of [-2.7,0,2.7])box(tower,x,4.2,4.05,2.1,1.4,.1,glassmat,false);
+box(tower,0,.9,4.1,1.6,1.8,.14,dark);
+const towerLabel=(()=>{const c=document.createElement('canvas');c.width=512;c.height=100;const q=c.getContext('2d');q.fillStyle='#173e4e';q.fillRect(0,0,512,100);q.fillStyle='white';q.font='bold 46px sans-serif';q.textAlign='center';q.fillText('ESTW NEUSTADT',256,66);const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t}));s.position.set(0,5.45,4.12);s.scale.set(7,.0+1.4,1);tower.add(s);return s})();
+// Lamps and scattered trees
+for(let x=-65;x<=65;x+=18){for(const z of [-22,22]){const pole= new THREE.Group();pole.position.set(x,0,z);scene.add(pole);box(pole,0,3,0,.22,6,.22,dark);box(pole,.6,6,0,1.5,.18,.5,mat(0xe9e0c3),false)}}
+for(let x=-80;x<90;x+=12){if(Math.abs(x)<34)continue;for(const z of [-43,38]){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.28,.4,3,7),mat(0x624936));trunk.position.set(x,1.4,z);trunk.castShadow=true;scene.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(2.4,9,7),mat(0x315c42));crown.position.set(x,4,z);crown.castShadow=true;scene.add(crown)}}
+// avatar
+const player=new THREE.Group();scene.add(player);
+const skin=mat(0xe0b28f),jacket=mat(0x244d62),pants=mat(0x26313a),boots=mat(0x171d22);
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.82,5,10),jacket);torso.position.y=1.45;torso.castShadow=true;player.add(torso);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.32,16,12),skin);head.position.y=2.42;head.castShadow=true;player.add(head);
+const hair=new THREE.Mesh(new THREE.SphereGeometry(.33,12,8,0,Math.PI*2,0,Math.PI/2),mat(0x392c25));hair.position.y=2.54;player.add(hair);
+const limbs=[];
+for(const side of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.65,4,8),jacket);arm.position.set(side*.58,1.48,0);arm.rotation.z=side*-.12;player.add(arm);limbs.push(arm);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.72,4,8),pants);leg.position.set(side*.23,.57,0);player.add(leg);limbs.push(leg);const foot=box(player,side*.23,.16,.12,.34,.22,.55,boots);foot.castShadow=true}
+player.position.set(0,0,19);
+let yaw=0,pitch=.28,move={x:0,z:0},joystick={x:0,y:0},running=false,inside=false,nearTower=false;
+const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')interact()});addEventListener('keyup',e=>keys[e.code]=false);
+let dragging=false,lastX=0,lastY=0;
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0){dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)}});
+renderer.domElement.addEventListener('pointermove',e=>{if(dragging){yaw-=(e.clientX-lastX)*.005;pitch=Math.max(-.05,Math.min(.85,pitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY}});
+renderer.domElement.addEventListener('pointerup',()=>dragging=false);renderer.domElement.addEventListener('pointercancel',()=>dragging=false);
+const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');let stickId=null;
+stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;stick.setPointerCapture(stickId);updateStick(e)});
+stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)updateStick(e)});
+function updateStick(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=42,k=Math.min(1,max/(len||1));joystick.x=dx*k/max;joystick.y=dy*k/max;nub.style.transform=`translate(${dx*k}px,${dy*k}px)`}
+function resetStick(){stickId=null;joystick.x=0;joystick.y=0;nub.style.transform='translate(0,0)'}
+stick.addEventListener('pointerup',resetStick);stick.addEventListener('pointercancel',resetStick);
+document.querySelector('#runBtn').addEventListener('pointerdown',()=>running=true);document.querySelector('#runBtn').addEventListener('pointerup',()=>running=false);document.querySelector('#runBtn').addEventListener('pointercancel',()=>running=false);
+document.querySelector('#interactBtn').addEventListener('click',interact);
+function interact(){if(inside){leaveEstw();return}if(nearTower){enterEstw();return}toast('Gehe zum Stellwerkgebäude und nähere dich dem Eingang.')}
+function enterEstw(){inside=true;document.querySelector('#estw').classList.add('open');document.querySelector('#mode').textContent='Stellwerksbedienung';document.querySelector('#interaction').classList.remove('show');}
+function leaveEstw(){inside=false;document.querySelector('#estw').classList.remove('open');document.querySelector('#mode').textContent='Freies Erkunden';}
+document.querySelector('#leaveEstw').addEventListener('click',leaveEstw);
+const toastEl=document.querySelector('#toast');let toastTimer;
+function toast(s){toastEl.textContent=s;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2100)}
+let simSeconds=8*3600;function clockString(){const h=Math.floor(simSeconds/3600)%24,m=Math.floor(simSeconds/60)%60,s=Math.floor(simSeconds)%60;return [h,m,s].map(v=>String(v).padStart(2,'0')).join(':')}
+const switches={w1:false,w2:false},signals={s1:false,s2:false};
+function log(msg){const el=document.querySelector('#log'),d=document.createElement('div'),t=document.createElement('time');t.textContent=clockString();d.append(t,document.createTextNode(msg));el.prepend(d)}
+function setSwitch(id){switches[id]=!switches[id];const n=id.toUpperCase(),btn=document.querySelector('#'+id+'btn'),state=document.querySelector('#'+id+'state');btn.textContent=switches[id]?'Abzweig':'Gerade';btn.classList.toggle('active',switches[id]);state.textContent='Lage · '+(switches[id]?'Abzweig':'Gerade');const line=document.querySelector(id==='w1'?'#swAline':'#swBline');line.style.opacity=switches[id]?'1':'.25';line.style.strokeWidth=switches[id]?'5':'2';log('Weiche '+n+' umgestellt: '+(switches[id]?'Abzweig':'Gerade'))}
+function setSignal(id){signals[id]=!signals[id];const n=id.toUpperCase(),btn=document.querySelector('#'+id+'btn'),state=document.querySelector('#'+id+'state'),lamp=document.querySelector(id==='s1'?'#sig1lamp':'#sig2lamp');btn.textContent=signals[id]?'Fahrt':'Halt';btn.classList.toggle('stop',!signals[id]);state.textContent=signals[id]?'Fahrt':'Halt';lamp.setAttribute('class',signals[id]?'signal-green':'signal-red');log('Signal '+n+': '+(signals[id]?'Fahrt':'Halt'))}
+for(const id of ['w1','w2'])document.querySelector('#'+id+'btn').addEventListener('click',()=>setSwitch(id));
+for(const id of ['s1','s2'])document.querySelector('#'+id+'btn').addEventListener('click',()=>setSignal(id));
+function updateCamera(dt){const forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)),right=new THREE.Vector3(forward.z,0,-forward.x);let ix=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joystick.x,iz=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joystick.y;const v=new THREE.Vector3().addScaledVector(right,ix).addScaledVector(forward,iz);if(v.length()>1)v.normalize();const speed=(running||keys.ShiftLeft?8:4.2);player.position.addScaledVector(v,speed*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-88,88);player.position.z=THREE.MathUtils.clamp(player.position.z,-55,55);if(v.lengthSq()>.001){player.rotation.y=Math.atan2(v.x,v.z);const t=performance.now()*.012*speed/4;limbs[0].rotation.x=Math.sin(t)*.55;limbs[1].rotation.x=Math.sin(t+Math.PI)*.55;limbs[2].rotation.x=Math.sin(t+Math.PI)*.6;limbs[3].rotation.x=Math.sin(t)*.6}else limbs.forEach(l=>l.rotation.x*=.8);
+ const target=new THREE.Vector3(player.position.x,player.position.y+1.6,player.position.z);const dist=8.5,offset=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist+2.2,Math.cos(yaw)*Math.cos(pitch)*dist);const desired=target.clone().add(offset);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);
+}
+let last=performance.now();
+function animate(now){requestAnimationFrame(animate);const dt=Math.min(.04,(now-last)/1000);last=now;simSeconds+=dt*12;const c=clockString();document.querySelector('#clock').textContent=c;document.querySelector('#estwClock').textContent=c;
+ updateCamera(dt);
+ nearTower=player.position.distanceTo(new THREE.Vector3(24,0,-18))<7;
+ const inter=document.querySelector('#interaction'),txt=document.querySelector('#interactionText');if(!inside&&nearTower){inter.classList.add('show');txt.textContent='Stellwerk betreten'}else inter.classList.remove('show');
+ train.position.x+=dt*1.4;if(train.position.x>85)train.position.x=-85;
+ train2.position.x-=dt*.8;if(train2.position.x< -85)train2.position.x=85;
+ renderer.render(scene,camera)}
+camera.position.set(0,7,30);camera.lookAt(0,1,19);requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
