@@ -7,7 +7,7 @@
 <title>Stellwerk Tycoon</title>
 <style>
 :root{color-scheme:dark;--bg:#101923;--panel:rgba(13,23,33,.92);--line:rgba(154,183,203,.2);--cyan:#62d7e8;--green:#57d49b;--amber:#f3bd62;--red:#f16e72}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:Inter,system-ui,Segoe UI,sans-serif;color:#eaf2f7}canvas{display:block}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:Inter,system-ui,Segoe UI,sans-serif;color:#eaf2f7}canvas{display:block;touch-action:none}
 #game{position:fixed;inset:0}#hud{position:fixed;inset:0;pointer-events:none}
 .topbar{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .brand,.status,.hint,.interaction,.bottomhelp{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:0 10px 32px #0005;border-radius:14px}
@@ -139,7 +139,7 @@ player.position.set(0,0,19);
 let yaw=0,pitch=.28,move={x:0,z:0},joystick={x:0,y:0},running=false,inside=false,nearTower=false;
 const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')interact()});addEventListener('keyup',e=>keys[e.code]=false);
 let dragging=false,lastX=0,lastY=0;
-renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0){dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)}});
+renderer.domElement.addEventListener('pointerdown',e=>{if((e.pointerType==='mouse'&&e.button===0)||(e.pointerType==='touch'&&e.clientX>innerWidth*.35)){dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)}});
 renderer.domElement.addEventListener('pointermove',e=>{if(dragging){yaw-=(e.clientX-lastX)*.005;pitch=Math.max(-.05,Math.min(.85,pitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY}});
 renderer.domElement.addEventListener('pointerup',()=>dragging=false);renderer.domElement.addEventListener('pointercancel',()=>dragging=false);
 const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');let stickId=null;
